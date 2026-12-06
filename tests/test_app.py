@@ -330,3 +330,19 @@ def test_azure_foundry_client_and_params(signed_in, monkeypatch):
     with signed_in.stream("POST", f"/api/conversations/{conv}/messages", json={"message": "hi"}) as r:
         list(r.iter_lines())
     assert "fallbacks" not in seen and "betas" not in seen  # Claude-API-only features are left out on Azure
+
+
+def test_question_routing():
+    from app import local_engine
+    lib = ["Alcazar", "Creta", "i20", "Aura"]
+    cases = {
+        "City driver, wants an automatic and good safety: i20 or Aura?": "recommend",
+        "I drive in the city and want an automatic. i20 or Aura?": "recommend",
+        "Should I choose the i20 or the Aura?": "recommend",
+        "Alcazar or Creta: which has more power?": "compare",
+        "Compare the Alcazar and the Creta on engine and safety": "compare",
+        "List all the features of the Hyundai Alcazar": "features",
+        "How do the Alcazar variants differ?": "variants",
+    }
+    for question, intent in cases.items():
+        assert local_engine.understand(question, lib, []).intent == intent, question

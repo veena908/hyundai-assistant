@@ -112,7 +112,7 @@ VARIANT_NAMES = ["Executive", "Prestige", "Platinum", "Signature", "Era", "Magna
 
 INTENT = {
     "variants": r"\bvariants?\b|\btrims?\b|\bversions?\b",
-    "recommend": r"recommend|suggest|should i|which (one|car|is better|should|would)|best (for|option|choice)|\bchoose\b|\bbuy\b|budget|suitable|ideal|\bprefer|\bi (need|want|mostly)",
+    "recommend": r"recommend|suggest|should i|which (one|car|is better|should|would)|best (for|option|choice)|\bchoose\b|\bbuy\b|budget|suitable|ideal|\bprefer|\bi (need|want|mostly|drive|commute|use)\b|\b(my|our) (family|budget|commute|needs)",
     "compare": r"compar|\bvs\.?\b|versus|differen|\bbetter\b|against",
     "features": r"feature|\blist\b|everything|all about|tell me about|overview|highlight|what does .* (have|offer|come with)",
 }
@@ -305,6 +305,8 @@ def understand(text: str, library: list[str], previous_vehicles: list[str]) -> Q
         intent = "features"
     areas = [a for a, (_, _, pat) in AREAS.items() if re.search(pat, low)]
     reqs = [k for k, _, pat in REQUIREMENTS if re.search(pat, low)]
+    if intent == "compare" and not direct and reqs and len(vehicles) >= 2 and re.search(r"\bor\b", low):
+        intent = "recommend"  # "city driver, wants an automatic: i20 or Aura?" asks for a pick, not a table
     return Query(text, vehicles, missing, intent, areas, reqs)
 
 
