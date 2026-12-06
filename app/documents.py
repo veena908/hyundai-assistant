@@ -2,6 +2,7 @@
 import logging
 import re
 import uuid
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from .config import KNOWN_MODELS, UPLOAD_DIR
 from .db import connect, now_iso
 
 log = logging.getLogger(__name__)
-_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ingest")
+# one brochure at a time by default: keeps peak memory low on small hosts (e.g. 512 MB)
+_executor = ThreadPoolExecutor(max_workers=int(os.environ.get("INGEST_WORKERS", "1")), thread_name_prefix="ingest")
 
 CHUNK_CHARS = 1400
 CHUNK_OVERLAP = 200

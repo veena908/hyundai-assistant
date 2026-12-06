@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _model = None
 _failed = False
+EMBED_BATCH = int(os.environ.get("EMBED_BATCH", "32"))  # smaller = less peak memory
 
 
 def _get_model():
@@ -26,7 +27,8 @@ def _get_model():
         if _model is None and not _failed:
             try:
                 from fastembed import TextEmbedding
-                _model = TextEmbedding(EMBEDDING_MODEL, cache_dir=str(MODEL_CACHE_DIR))
+                threads = int(os.environ["EMBED_THREADS"]) if os.environ.get("EMBED_THREADS") else None
+                _model = TextEmbedding(EMBEDDING_MODEL, cache_dir=str(MODEL_CACHE_DIR), threads=threads)
                 log.info("Loaded embedding model %s", EMBEDDING_MODEL)
             except Exception:
                 _failed = True
@@ -43,7 +45,7 @@ def embed_passages(texts: list[str]) -> np.ndarray | None:
     if model is None or not texts:
         return None
     with _lock:  # the ONNX session is shared; keep calls serial
-        vecs = list(model.passage_embed(texts, batch_size=32))
+        vecs = list(model.passage_embed(texts, batch_size=EMBED_BATCH))
     return np.asarray(vecs, dtype=np.float32)
 
 
