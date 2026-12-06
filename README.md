@@ -59,6 +59,14 @@ ollama pull qwen2.5:3b
 
 The app picks it up automatically within a minute; no restart is needed.
 
+## Deploying (Render, any Docker host)
+
+The [Dockerfile](Dockerfile) runs the app on the port the host provides. Free hosts usually wipe the
+disk on restart and have little memory, so the brochures in `seed/` ship **already indexed**
+(`seed/library.db`: passages and vectors only, no accounts). An empty library loads them at startup
+in under a second, with no PDF processing on the server. After changing the local library, rebuild
+it with `python scripts/build_seed.py` and commit `seed/`.
+
 ## Tests
 
 ```bash

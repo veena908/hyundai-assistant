@@ -115,9 +115,18 @@ def save_upload(filename: str, data: bytes, vehicle_model: str, user_id: int | N
     return doc_id
 
 
+SEED_INDEX = "library.db"   # pre-built index written by scripts/build_seed.py
+
+
 def seed_library(folder) -> int:
-    """Index the PDFs in `folder` when the library is empty (for hosts whose disk resets on restart)."""
-    from pathlib import Path
+    """Fill an empty library from `folder` (for hosts whose disk resets on restart).
+
+    If folder/library.db exists (built on a bigger machine by scripts/build_seed.py), its passages and
+    vectors are loaded directly: no PDF processing on the server, so startup stays fast and small.
+    Otherwise the PDFs in the folder are queued for normal processing.
+    """
+    import shutil
+    import sqlite3
     if not folder:
         return 0
     folder = Path(folder)
@@ -126,6 +135,31 @@ def seed_library(folder) -> int:
     with connect() as conn:
         if conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]:
             return 0
+    index = folder / SEED_INDEX
+    if index.exists():
+        src = sqlite3.connect(f"file:{index}?mode=ro", uri=True)
+        src.row_factory = sqlite3.Row
+        docs = src.execute("SELECT * FROM documents ORDER BY id").fetchall()
+        with connect() as conn:
+            for d in docs:
+                pdf = folder / d["filename"]
+                if not pdf.exists():
+                    continue
+                stored = f"{uuid.uuid4().hex}.pdf"
+                shutil.copyfile(pdf, UPLOAD_DIR / stored)
+                new_id = conn.execute(
+                    """INSERT INTO documents (filename, stored_name, vehicle_model, uploaded_by, uploaded_at,
+                       size_bytes, status, page_count, chunk_count) VALUES (?, ?, ?, NULL, ?, ?, 'ready', ?, ?)""",
+                    (d["filename"], stored, d["vehicle_model"], now_iso(), pdf.stat().st_size,
+                     d["page_count"], d["chunk_count"])).lastrowid
+                conn.executemany("INSERT INTO chunks (document_id, page, text, embedding) VALUES (?, ?, ?, ?)",
+                                 [(new_id, c["page"], c["text"], c["embedding"]) for c in
+                                  src.execute("SELECT page, text, embedding FROM chunks WHERE doc_id = ? ORDER BY id",
+                                              (d["id"],))])
+        src.close()
+        retrieval.invalidate()
+        log.info("Loaded %d pre-indexed brochures from %s", len(docs), index)
+        return len(docs)
     pdfs = sorted(p for p in folder.iterdir() if p.suffix.lower() == ".pdf")
     for pdf in pdfs:
         save_upload(pdf.name, pdf.read_bytes(), "", None)
