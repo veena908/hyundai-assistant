@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hyundai Automotive Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="app-body">
+  <!-- Navigation rail -->
+  <nav class="rail" aria-label="Main">
+    <div class="rail-brand" title="Hyundai Automotive Assistant"><span class="brand-mark">H</span></div>
+    <button class="rail-item active" data-view="chat" title="Chat">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button class="rail-item" data-view="docs" title="Documents">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+      <span>Brochures</span>
+    </button>
+    <div class="rail-spacer"></div>
+    <div class="rail-user">
+      <div class="avatar user-avatar" id="user-initial" title="">?</div>
+      <button class="rail-item small" id="logout" title="Sign out">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CHAT -->
+  <section id="view-chat" class="view">
+    <div class="backdrop hidden" id="backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <h3>Conversations</h3>
+        <button class="btn primary sm" id="new-chat" title="New conversation">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg> New
+        </button>
+      </div>
+      <ul id="conv-list" class="conv-list"></ul>
+      <p class="muted small conv-empty hidden" id="conv-empty">Your conversations will appear here.</p>
+    </aside>
+
+    <div class="chat">
+      <header class="chat-head">
+        <button class="drawer-btn" id="drawer-btn" title="Conversations" aria-label="Show conversations">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <div class="chat-head-text">
+          <h2 id="chat-title">New conversation</h2>
+          <p class="muted small">Answers come only from your brochure library, with page references.</p>
+        </div>
+        <button class="library-chip" id="library-chip" title="Open brochure library">
+          <span class="dot"></span><span id="library-text">Loading library…</span>
+        </button>
+      </header>
+      <div id="messages" class="messages">
+        <div id="welcome" class="welcome">
+          <div class="welcome-icon">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30l4-10c1-3 3-4 6-4h12c3 0 5 1 6 4l4 10"/><rect x="5" y="28" width="38" height="9" rx="3"/><circle cx="13" cy="37" r="3.5"/><circle cx="35" cy="37" r="3.5"/></svg>
+          </div>
+          <h2 id="welcome-title">How can I help you choose a Hyundai?</h2>
+          <p class="muted">Ask about specifications, variants, comparisons, or get a recommendation for a customer.</p>
+          <div class="examples">
+            <button class="example" data-prompt="List all the features of the Hyundai Alcazar.">
+              <span class="ex-tag t1">Features</span>
+              <span class="ex-text">List all the features of the Hyundai Alcazar</span>
+            </button>
+            <button class="example" data-prompt="Compare the Alcazar and the Creta on engine, safety, comfort, technology and performance.">
+              <span class="ex-tag t2">Compare</span>
+              <span class="ex-text">Alcazar vs Creta: engine, safety, comfort, technology and performance</span>
+            </button>
+            <button class="example" data-prompt="How do the Alcazar variants differ? Show a variant comparison table.">
+              <span class="ex-tag t3">Variants</span>
+              <span class="ex-text">How do the Alcazar variants differ? Show a comparison table</span>
+            </button>
+            <button class="example" data-prompt="I mostly drive in the city, want an automatic and good safety on a modest budget. Should I choose the i20 or the Aura?">
+              <span class="ex-tag t4">Recommend</span>
+              <span class="ex-text">City driver, wants an automatic and good safety: i20 or Aura?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="chat-form" class="composer">
+          <textarea id="chat-input" rows="1" maxlength="4000"
+            placeholder="Ask about a model, a variant, a comparison, or a recommendation…"></textarea>
+          <button type="submit" class="send-btn" id="send" title="Send (Enter)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p class="tiny muted composer-hint">Enter to send · Shift+Enter for a new line · The assistant says when a brochure doesn't cover something</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section id="view-docs" class="view hidden">
+    <div class="docs">
+      <header class="page-head">
+        <div>
+          <h1>Brochure library</h1>
+          <p class="muted">Upload Hyundai PDF brochures. They're indexed automatically and used to answer questions.</p>
+        </div>
+        <div class="engine-chip" id="engine-chip" title="How brochures are searched">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span id="engine-text">Retrieval…</span>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Brochures</span><span class="stat-value" id="stat-total">0</span></div>
+        <div class="stat"><span class="stat-label">Indexed</span><span class="stat-value ok" id="stat-ready">0</span></div>
+        <div class="stat"><span class="stat-label">In progress</span><span class="stat-value warn" id="stat-pending">0</span></div>
+        <div class="stat"><span class="stat-label">Vehicle models</span><span class="stat-value" id="stat-models">0</span></div>
+      </div>
+
+      <form id="upload-form" class="card upload-card">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="upload-file" accept="application/pdf,.pdf" multiple class="visually-hidden">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span class="dz-title" id="dz-title">Drop PDF brochures here, or <u>browse</u></span>
+          <span class="muted small" id="dz-sub">PDF only · up to 60 MB each</span>
+        </label>
+        <div class="upload-side">
+          <label>Vehicle model
+            <input type="text" id="upload-model" list="model-options" placeholder="Auto-detect from file">
+            <datalist id="model-options"></datalist>
+          </label>
+          <button type="submit" class="btn primary wide" id="upload-btn" disabled>Upload &amp; index</button>
+          <p class="form-error" id="upload-error" role="alert"></p>
+        </div>
+      </form>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+        <table class="doc-table">
+          <thead><tr><th>Document</th><th>Vehicle model</th><th>Uploaded</th><th>Status</th><th>Pages</th><th></th></tr></thead>
+          <tbody id="doc-rows"></tbody>
+        </table>
+        </div>
+        <div class="empty hidden" id="doc-empty">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+          <p><b>No brochures yet</b></p>
+          <p class="muted small">Upload a Hyundai brochure above to start asking questions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="/static/markdown.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
